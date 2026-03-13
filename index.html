@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech News</title>
+</head>
+<body>
+
+<h1>Tech News</h1>
+
+<p>
+    <button class="topic" data-topic="AI">AI</button>
+    <button class="topic" data-topic="javascript">JavaScript</button>
+    <button class="topic" data-topic="technology">Technology</button>
+</p>
+
+<div id="newscontainer"></div>
+
+<script>
+
+const newscontainer = document.getElementById("newscontainer");
+
+async function fetchnews(topic) {
+
+    const url = `https://hn.algolia.com/api/v1/search?query=${topic}`;
+
+    const res = await fetch(url);
+    const data = await res.json();
+
+    shownews(data.hits);
+}
+
+function shownews(articles) {
+
+    newscontainer.innerHTML = "";
+
+    articles.forEach(article => {
+
+        const title = article.title || article.story_title;
+        const url = article.url || article.story_url;
+
+        if (!url) return;
+
+        const div = document.createElement("div");
+
+        div.innerHTML = `
+            <h3>${title}</h3>
+            <a href="${url}" target="_blank">Read</a>
+            <hr>
+        `;
+
+        newscontainer.appendChild(div);
+    });
+}
+
+
+// button click
+document.querySelectorAll(".topic").forEach(btn => {
+
+    btn.addEventListener("click", () => {
+
+        const topic = btn.dataset.topic;
+        fetchnews(topic);
+
+    });
+
+});
+
+
+// default
+fetchnews("technology");
+
+</script>
+
+</body>
+</html>
